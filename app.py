@@ -1,10 +1,12 @@
 from flask import Flask, request, redirect, session, make_response
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "P4tat4asc0nK3tchup"
 
 USUARIO = "user"
 CONTRASENA = "superduper-s4v3"
+HASH_CONTRASENA = generate_password_hash("superduper-s4v3")
 
 @app.route("/")
 def index():
@@ -13,7 +15,8 @@ def index():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if request.form.get("user") == USUARIO and request.form.get("pass") == CONTRASENA:
+        intento = request.form.get("pass", "")
+        if request.form.get("user") == USUARIO and check_password_hash(HASH_CONTRASENA, intento):
             session["usuario"] = USUARIO
             return redirect("/perfil")
         return "Credenciales incorrectas", 401
